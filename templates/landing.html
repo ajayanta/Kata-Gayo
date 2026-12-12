@@ -2,6 +2,58 @@
 
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
+{% block head %}
+<style>
+    .video-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .video-modal.is-open { display: flex; }
+
+    .video-modal-content {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .video-modal-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+    }
+
+    .video-modal-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .video-modal-close {
+        position: absolute;
+        top: -2.5rem;
+        right: 0;
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 2rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class="hero">
@@ -17,7 +69,7 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="hero-btn">Create free account</a>
-            <a href="#features" class="hero-btn">See how it works</a>
+            <a href="#" class="hero-btn" id="open-video" role="button">See how it works</a>
         </div>
     </div>
     <div class="hero-visual">
@@ -90,4 +142,53 @@
     </div>
 </section>
 
+<div class="video-modal" id="video-modal" role="dialog" aria-modal="true" aria-label="How Spendly works">
+    <div class="video-modal-content">
+        <button type="button" class="video-modal-close" id="close-video" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame">
+            <iframe id="video-frame"
+                    title="How Spendly works"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        // Placeholder video — replace with your own YouTube embed URL.
+        var VIDEO_URL = "https://www.youtube.com/embed/aqz-KE-bpKQ";
+
+        var modal = document.getElementById("video-modal");
+        var frame = document.getElementById("video-frame");
+        var openBtn = document.getElementById("open-video");
+        var closeBtn = document.getElementById("close-video");
+
+        function openModal(e) {
+            e.preventDefault();
+            frame.src = VIDEO_URL + "?autoplay=1";
+            modal.classList.add("is-open");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
+            frame.src = "";
+        }
+
+        openBtn.addEventListener("click", openModal);
+        closeBtn.addEventListener("click", closeModal);
+
+        // Click on the dark overlay (outside the video) closes the modal.
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+        });
+    })();
+</script>
 {% endblock %}
