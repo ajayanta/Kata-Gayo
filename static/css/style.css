@@ -103,12 +103,27 @@ a { color: inherit; text-decoration: none; }
 .nav-links a { color: var(--ink-muted); transition: color 0.2s; }
 .nav-links a:hover { color: var(--ink); }
 
+.nav-links,
+.nav-user { min-width: 0; }
+
+.nav-brand { flex-shrink: 0; }
+.nav-inner { gap: 1rem; }
+
+.nav-user {
+    max-width: 10rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ink-soft);
+}
+
 .nav-cta {
     background: var(--ink) !important;
     color: var(--paper) !important;
     padding: 0.45rem 1.1rem;
     border-radius: var(--radius-sm);
     transition: background 0.2s !important;
+    white-space: nowrap;
 }
 
 .nav-cta:hover { background: var(--accent) !important; }
