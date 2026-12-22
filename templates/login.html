@@ -13,6 +13,9 @@
         </div>
 
         <div class="auth-card">
+            {% if request.args.get('registered') == '1' %}
+            <div class="auth-success">Account created. Please sign in.</div>
+            {% endif %}
             {% if error %}
             <div class="auth-error">{{ error }}</div>
             {% endif %}
