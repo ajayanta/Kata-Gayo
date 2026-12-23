@@ -1,5 +1,7 @@
 import os
+import re
 import secrets
+from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -11,6 +13,12 @@ from database.db import (  # noqa: F401
     init_db,
     seed_db,
 )
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
@@ -18,6 +26,25 @@ app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Formatting                                                          #
+# ------------------------------------------------------------------ #
+
+def format_inr(amount):
+    """Format a number as rupees with Indian digit grouping."""
+    sign = "-" if amount < 0 else ""
+    whole, paise = f"{abs(amount):.2f}".split(".")
+    head, tail = whole[:-3], whole[-3:]
+    if head:
+        tail = re.sub(r"\B(?=(\d{2})+$)", ",", head) + "," + tail
+    return f"{sign}₹{tail}.{paise}"
+
+
+def format_date(iso_date):
+    """Turn YYYY-MM-DD into the form 08 Dec 2026."""
+    return datetime.strptime(iso_date, "%Y-%m-%d").strftime("%d %b %Y")
 
 
 # ------------------------------------------------------------------ #
@@ -106,53 +133,43 @@ def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # Sample data mirroring seed_db(); real queries arrive in Step 5.
-    user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "December 2026",
-    }
-    stats = {
-        "total_spent": "₹6,868.50",
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    }
+    user_id = session["user_id"]
+
+    # User info (shared)
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+    user["initials"] = "".join(part[0] for part in user["name"].split()[:2]).upper()
+
+    # >>> SECTION 1: transaction history
     transactions = [
-        {"date": "08 Dec 2026", "date_iso": "2026-12-08",
-         "description": "Dinner with friends",
-         "category": "Food", "amount": "₹250.00"},
-        {"date": "07 Dec 2026", "date_iso": "2026-12-07",
-         "description": "Gift wrapping and cards",
-         "category": "Other", "amount": "₹300.00"},
-        {"date": "06 Dec 2026", "date_iso": "2026-12-06",
-         "description": "New shoes",
-         "category": "Shopping", "amount": "₹2,499.00"},
-        {"date": "05 Dec 2026", "date_iso": "2026-12-05",
-         "description": "Movie and snacks",
-         "category": "Entertainment", "amount": "₹799.00"},
-        {"date": "04 Dec 2026", "date_iso": "2026-12-04",
-         "description": "Pharmacy",
-         "category": "Health", "amount": "₹650.00"},
-        {"date": "03 Dec 2026", "date_iso": "2026-12-03",
-         "description": "Electricity bill",
-         "category": "Bills", "amount": "₹1,800.50"},
-        {"date": "02 Dec 2026", "date_iso": "2026-12-02",
-         "description": "Metro card recharge",
-         "category": "Transport", "amount": "₹120.00"},
-        {"date": "01 Dec 2026", "date_iso": "2026-12-01",
-         "description": "Groceries at local market",
-         "category": "Food", "amount": "₹450.00"},
+        {
+            "date": format_date(row["date"]),
+            "date_iso": row["date"],
+            "description": row["description"] or "—",
+            "category": row["category"],
+            "amount": format_inr(row["amount"]),
+        }
+        for row in get_recent_transactions(user_id)
     ]
+    # <<< SECTION 1: transaction history
+
+    # >>> SECTION 2: summary stats
+    stats = get_summary_stats(user_id)
+    stats["total_spent"] = format_inr(stats["total_spent"])
+    # <<< SECTION 2: summary stats
+
+    # >>> SECTION 3: category breakdown
     categories = [
-        {"name": "Shopping", "amount": "₹2,499.00", "percent": 36},
-        {"name": "Bills", "amount": "₹1,800.50", "percent": 26},
-        {"name": "Entertainment", "amount": "₹799.00", "percent": 12},
-        {"name": "Food", "amount": "₹700.00", "percent": 10},
-        {"name": "Health", "amount": "₹650.00", "percent": 10},
-        {"name": "Other", "amount": "₹300.00", "percent": 4},
-        {"name": "Transport", "amount": "₹120.00", "percent": 2},
+        {
+            "name": item["name"],
+            "amount": format_inr(item["amount"]),
+            "percent": item["pct"],
+        }
+        for item in get_category_breakdown(user_id)
     ]
+    # <<< SECTION 3: category breakdown
 
     return render_template(
         "profile.html",

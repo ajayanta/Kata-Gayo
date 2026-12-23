@@ -17,6 +17,13 @@ def client(tmp_path, monkeypatch):
     app_module = importlib.import_module("app")
     db.init_db()
     db.seed_db()
+    conn = db.get_db()
+    conn.execute(
+        "UPDATE users SET created_at = ? WHERE email = ?",
+        ("2026-01-15 10:00:00", DEMO["email"]),
+    )
+    conn.commit()
+    conn.close()
     app_module.app.config["TESTING"] = True
     return app_module.app.test_client()
 
@@ -43,9 +50,9 @@ def test_signing_out_protects_the_page_again(client):
 def test_user_card_and_stats(client):
     page = profile_page(client)
     assert "demo@spendly.com" in page
-    assert "Member since December 2026" in page
+    assert "Member since January 2026" in page
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
-    assert values == ["₹6,868.50", "8", "Shopping"]
+    assert values == ["₹346.24", "8", "Bills"]
 
 
 def test_transactions_and_breakdown(client):
@@ -63,7 +70,7 @@ def test_amounts_add_up_to_the_total(client):
         r'class="profile-breakdown-amount">₹([\d,.]+)<',
     ):
         amounts = [float(a.replace(",", "")) for a in re.findall(pattern, page)]
-        assert sum(amounts) == pytest.approx(6868.50)
+        assert sum(amounts) == pytest.approx(346.24)
     assert "$" not in page
 
 

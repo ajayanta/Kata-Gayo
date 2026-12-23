@@ -56,6 +56,10 @@
                             <td><span class="profile-badge profile-cat-{{ t.category|lower }}">{{ t.category }}</span></td>
                             <td class="profile-amount">{{ t.amount }}</td>
                         </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="profile-empty">No expenses yet.</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -72,6 +76,8 @@
                     <progress class="profile-bar" max="100" value="{{ c.percent }}" aria-label="{{ c.name }} share of spending"></progress>
                     <span class="profile-breakdown-percent">{{ c.percent }}%</span>
                 </li>
+                {% else %}
+                <li class="profile-empty">No expenses yet.</li>
                 {% endfor %}
             </ul>
         </section>
