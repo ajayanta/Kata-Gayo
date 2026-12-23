@@ -19,6 +19,21 @@
     --border: #e4e1da;
     --border-soft: #eeebe4;
 
+    --cat-food: var(--accent-2);
+    --cat-food-light: var(--accent-2-light);
+    --cat-transport: #2f6690;
+    --cat-transport-light: #e7eff6;
+    --cat-bills: #6b4e9b;
+    --cat-bills-light: #efeaf6;
+    --cat-health: var(--accent);
+    --cat-health-light: var(--accent-light);
+    --cat-entertainment: #a8437a;
+    --cat-entertainment-light: #f8e9f1;
+    --cat-shopping: #1f7a72;
+    --cat-shopping-light: #e4f2f0;
+    --cat-other: var(--ink-muted);
+    --cat-other-light: var(--paper-warm);
+
     --font-display: 'DM Serif Display', Georgia, serif;
     --font-body: 'DM Sans', system-ui, sans-serif;
 
@@ -116,6 +131,9 @@ a { color: inherit; text-decoration: none; }
     text-overflow: ellipsis;
     color: var(--ink-soft);
 }
+
+.nav-links a.nav-user { color: var(--ink-soft); }
+.nav-links a.nav-user:hover { color: var(--accent); }
 
 .nav-cta {
     background: var(--ink) !important;
@@ -605,7 +623,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta) { display: none; }
+    .nav-links a:not(.nav-cta):not(.nav-user) { display: none; }
     .hero { padding: 3rem 1rem 2rem; }
     .hero-actions { flex-direction: column; }
     .dash-stats { grid-template-columns: 1fr; }

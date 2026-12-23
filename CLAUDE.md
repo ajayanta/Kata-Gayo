@@ -98,11 +98,11 @@ pytest -s
 
 | Route | Status |
 |---|---|
-| `GET /` | Implemented — renders `landing.html` |
+| `GET /` | Implemented — renders `landing.html`; signed-in users are redirected to `/profile` |
 | `GET, POST /register` | Implemented — renders `register.html`, creates the account |
-| `GET, POST /login` | Implemented — renders `login.html`, signs the user in |
+| `GET, POST /login` | Implemented — renders `login.html`, signs the user in and redirects to `/profile` |
 | `GET /logout` | Implemented — signs the user out, redirects to `/` |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented — renders `profile.html` with hardcoded data, signed-in users only |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |

@@ -36,7 +36,7 @@ def user_count():
 def test_sign_in_redirects_and_stores_only_id_and_name(client, email):
     response = client.post("/login", data={**DEMO, "email": email})
     assert response.status_code == 302
-    assert response.headers["Location"] == "/"
+    assert response.headers["Location"] == "/profile"
     assert set(session_data(client)) == {"user_id", "user_name"}
     assert session_data(client)["user_name"] == "Demo User"
 
@@ -83,18 +83,18 @@ def test_nav_reflects_sign_in_state(client, path):
     assert "Sign out" not in signed_out
 
     client.post("/login", data=DEMO)
-    signed_in = client.get(path).get_data(as_text=True)
+    signed_in = client.get(path, follow_redirects=True).get_data(as_text=True)
     assert "Demo User" in signed_in
     assert "Sign out" in signed_in
     assert "Get started" not in signed_in
 
 
-@pytest.mark.parametrize("path", ["/login", "/register"])
+@pytest.mark.parametrize("path", ["/", "/login", "/register"])
 def test_signed_in_user_is_redirected_from_auth_pages(client, path):
     client.post("/login", data=DEMO)
     response = client.get(path)
     assert response.status_code == 302
-    assert response.headers["Location"] == "/"
+    assert response.headers["Location"] == "/profile"
 
 
 def test_signed_in_user_cannot_register_another_account(client):
