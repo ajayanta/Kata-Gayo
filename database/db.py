@@ -91,14 +91,14 @@ def seed_db():
 
         today = date.today()
         samples = [
-            (1, 450.00, "Food", "Groceries at local market"),
-            (2, 120.00, "Transport", "Metro card recharge"),
-            (3, 1800.50, "Bills", "Electricity bill"),
-            (4, 650.00, "Health", "Pharmacy"),
-            (5, 799.00, "Entertainment", "Movie and snacks"),
-            (6, 2499.00, "Shopping", "New shoes"),
-            (7, 300.00, "Other", "Gift wrapping and cards"),
-            (8, 250.00, "Food", "Dinner with friends"),
+            (1, 45.50, "Food", "Groceries at local market"),
+            (2, 20.00, "Transport", "Metro card recharge"),
+            (3, 120.00, "Bills", "Electricity bill"),
+            (4, 35.00, "Health", "Pharmacy"),
+            (5, 25.00, "Entertainment", "Movie and snacks"),
+            (6, 60.00, "Shopping", "New shoes"),
+            (7, 15.00, "Other", "Gift wrapping and cards"),
+            (8, 25.74, "Food", "Dinner with friends"),
         ]
         rows = [
             (user_id, amount, category, today.replace(day=day).strftime("%Y-%m-%d"), description)

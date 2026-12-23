@@ -17,7 +17,8 @@ Spendly is a lightweight personal expense tracker built with Flask and SQLite.
 spendly/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
-│   └── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db()
+│   └── queries.py      # Read queries for pages
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
 │   └── *.html          # One template per page
@@ -32,7 +33,7 @@ spendly/
 
 **Where things belong:**
 - New routes → `app.py` only, no blueprints
-- DB logic → `database/db.py` only, never inline in routes
+- DB logic → `database/db.py`, or `database/queries.py` for page read queries; never inline in routes
 - New pages → new `.html` file extending `base.html`
 - Page-specific styles → new `.css` file, not inline `<style>` tags
 
@@ -102,7 +103,7 @@ pytest -s
 | `GET, POST /register` | Implemented — renders `register.html`, creates the account |
 | `GET, POST /login` | Implemented — renders `login.html`, signs the user in and redirects to `/profile` |
 | `GET /logout` | Implemented — signs the user out, redirects to `/` |
-| `GET /profile` | Implemented — renders `profile.html` with hardcoded data, signed-in users only |
+| `GET /profile` | Implemented — renders `profile.html` from the signed-in user's data, signed-in users only |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -115,7 +116,7 @@ pytest -s
 
 - **Never use raw string returns for stub routes** once a step is implemented — always render a template
 - **Never hardcode URLs** in templates — always use `url_for()`
-- **Never put DB logic in route functions** — it belongs in `database/db.py`
+- **Never put DB logic in route functions** — it belongs in `database/db.py` or `database/queries.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
 - **`database/db.py` provides `get_db()`, `init_db()` and `seed_db()`** — the DB file is `expense_tracker.db` in the project root (gitignored); `app.py` runs `init_db()` and `seed_db()` at import, so tests must patch `db.DB_PATH` before importing `app`
