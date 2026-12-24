@@ -189,6 +189,10 @@
 .profile-bar::-webkit-progress-value { background: var(--profile-cat); }
 .profile-bar::-moz-progress-bar { background: var(--profile-cat); }
 
+/* Empty states */
+
+.profile-empty { color: var(--ink-muted); }
+
 /* Category colours */
 
 .profile-cat-food { --profile-cat: var(--cat-food); --profile-cat-bg: var(--cat-food-light); }
