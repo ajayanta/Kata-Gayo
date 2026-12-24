@@ -1,7 +1,8 @@
+import calendar
 import os
 import re
 import secrets
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -45,6 +46,40 @@ def format_inr(amount):
 def format_date(iso_date):
     """Turn YYYY-MM-DD into the form 08 Dec 2026."""
     return datetime.strptime(iso_date, "%Y-%m-%d").strftime("%d %b %Y")
+
+
+def parse_date_range(args):
+    """Return (date_from, date_to, error). Bounds are ISO strings or None."""
+    bounds = []
+    for name in ("from", "to"):
+        value = args.get(name, "").strip()
+        try:
+            bounds.append(date.fromisoformat(value).isoformat() if value else None)
+        except ValueError:
+            return None, None, "Enter a valid date."
+
+    date_from, date_to = bounds
+    if date_from and date_to and date_from > date_to:
+        return None, None, "The start date must be on or before the end date."
+    return date_from, date_to, None
+
+
+def months_before(day, months):
+    """Return the same day some months earlier, clamped to that month's length."""
+    year, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month += 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def date_presets(today):
+    """Return the quick date ranges as (label, date_from, date_to)."""
+    month_end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+    return [
+        ("All time", None, None),
+        ("This month", today.replace(day=1).isoformat(), month_end.isoformat()),
+        ("Last 3 months", months_before(today, 3).isoformat(), today.isoformat()),
+        ("Last 6 months", months_before(today, 6).isoformat(), today.isoformat()),
+    ]
 
 
 # ------------------------------------------------------------------ #
@@ -142,6 +177,10 @@ def profile():
         return redirect(url_for("login"))
     user["initials"] = "".join(part[0] for part in user["name"].split()[:2]).upper()
 
+    date_from, date_to, error = parse_date_range(request.args)
+    is_filtered = bool(date_from or date_to)
+    limit = -1 if is_filtered else 10
+
     # >>> SECTION 1: transaction history
     transactions = [
         {
@@ -151,12 +190,12 @@ def profile():
             "category": row["category"],
             "amount": format_inr(row["amount"]),
         }
-        for row in get_recent_transactions(user_id)
+        for row in get_recent_transactions(user_id, limit, date_from, date_to)
     ]
     # <<< SECTION 1: transaction history
 
     # >>> SECTION 2: summary stats
-    stats = get_summary_stats(user_id)
+    stats = get_summary_stats(user_id, date_from, date_to)
     stats["total_spent"] = format_inr(stats["total_spent"])
     # <<< SECTION 2: summary stats
 
@@ -167,7 +206,7 @@ def profile():
             "amount": format_inr(item["amount"]),
             "percent": item["pct"],
         }
-        for item in get_category_breakdown(user_id)
+        for item in get_category_breakdown(user_id, date_from, date_to)
     ]
     # <<< SECTION 3: category breakdown
 
@@ -177,6 +216,11 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        date_from=date_from,
+        date_to=date_to,
+        is_filtered=is_filtered,
+        error=error,
+        presets=date_presets(date.today()),
     )
 
 
