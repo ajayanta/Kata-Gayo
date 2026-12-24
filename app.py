@@ -8,6 +8,8 @@ from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (  # noqa: F401
+    CATEGORIES,
+    create_expense,
     create_user,
     get_db,
     get_user_by_email,
@@ -23,6 +25,9 @@ from database.queries import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+MAX_AMOUNT = 10_000_000
 
 with app.app_context():
     init_db()
@@ -62,6 +67,41 @@ def parse_date_range(args):
     if date_from and date_to and date_from > date_to:
         return None, None, "The start date must be on or before the end date."
     return date_from, date_to, None
+
+
+def parse_expense_form(form):
+    """Return (expense, error). One of the two is None."""
+    amount, category, day, description = (
+        form.get(name, "").strip()
+        for name in ("amount", "category", "date", "description")
+    )
+
+    if not (amount and category and day):
+        return None, "Amount, category and date are required."
+    if not (
+        re.fullmatch(r"[0-9]+(\.[0-9]{1,2})?|\.[0-9]{1,2}", amount)
+        and 0 < float(amount) <= MAX_AMOUNT
+    ):
+        return None, (
+            "Enter an amount between ₹0.01 and ₹1,00,00,000, "
+            "with at most 2 decimal places."
+        )
+    if category not in CATEGORIES:
+        return None, "Choose a category from the list."
+    try:
+        day = date.fromisoformat(day).isoformat()
+    except ValueError:
+        return None, "Enter a valid date."
+    if len(description) > 200:
+        return None, "Description must be 200 characters or fewer."
+
+    expense = {
+        "amount": float(amount),
+        "category": category,
+        "date": day,
+        "description": description or None,
+    }
+    return expense, None
 
 
 def months_before(day, months):
@@ -221,17 +261,36 @@ def profile():
         is_filtered=is_filtered,
         error=error,
         presets=date_presets(date.today()),
+        added=request.args.get("added") == "1",
+    )
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    error = None
+    values = {"date": date.today().isoformat()}
+    if request.method == "POST":
+        expense, error = parse_expense_form(request.form)
+        if expense:
+            create_expense(user_id, **expense)
+            return redirect(url_for("profile", added=1))
+        values = request.form
+
+    return render_template(
+        "add_expense.html", categories=CATEGORIES, values=values, error=error
     )
 
 
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
-
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):
