@@ -9,6 +9,16 @@ DB_PATH = os.path.join(
     "expense_tracker.db",
 )
 
+CATEGORIES = (
+    "Food",
+    "Transport",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Shopping",
+    "Other",
+)
+
 
 def get_db():
     """Return a new SQLite connection with row access by name and FKs enforced."""
@@ -60,6 +70,21 @@ def create_user(name, email, password):
         return cursor.lastrowid
     except sqlite3.IntegrityError:
         return None
+    finally:
+        conn.close()
+
+
+def create_expense(user_id, amount, category, date, description):
+    """Insert an expense and return its id. A description of None is stored as NULL."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, date, description),
+        )
+        conn.commit()
+        return cursor.lastrowid
     finally:
         conn.close()
 
