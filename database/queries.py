@@ -13,11 +13,12 @@ def _fetch_all(sql, params):
         conn.close()
 
 
-def _category_totals(user_id):
+def _category_totals(user_id, date_from=None, date_to=None):
     return _fetch_all(
-        "SELECT category, SUM(amount) AS total FROM expenses WHERE user_id = ? "
+        "SELECT category, SUM(amount) AS total FROM expenses "
+        "WHERE user_id = ? AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
         "GROUP BY category ORDER BY total DESC, category",
-        (user_id,),
+        (user_id, date_from, date_from, date_to, date_to),
     )
 
 
@@ -37,14 +38,15 @@ def get_user_by_id(user_id):
     }
 
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total spent, number of expenses and the top category."""
     totals = _fetch_all(
         "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count "
-        "FROM expenses WHERE user_id = ?",
-        (user_id,),
+        "FROM expenses "
+        "WHERE user_id = ? AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) ",
+        (user_id, date_from, date_from, date_to, date_to),
     )[0]
-    categories = _category_totals(user_id)
+    categories = _category_totals(user_id, date_from, date_to)
 
     return {
         "total_spent": round(totals["total"], 2),
@@ -53,19 +55,20 @@ def get_summary_stats(user_id):
     }
 
 
-def get_recent_transactions(user_id, limit=10):
-    """Return the user's newest expenses, with ISO dates."""
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
+    """Return the user's newest expenses, with ISO dates. A limit of -1 means all."""
     rows = _fetch_all(
         "SELECT date, description, category, amount FROM expenses "
-        "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-        (user_id, limit),
+        "WHERE user_id = ? AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
+        "ORDER BY date DESC, id DESC LIMIT ?",
+        (user_id, date_from, date_from, date_to, date_to, limit),
     )
     return [dict(row) for row in rows]
 
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return per-category totals, largest first, with percentages adding to 100."""
-    rows = _category_totals(user_id)
+    rows = _category_totals(user_id, date_from, date_to)
     # Work in whole paise so that halves round up without float error.
     paise = [round(row["total"] * 100) for row in rows]
     total = sum(paise)
