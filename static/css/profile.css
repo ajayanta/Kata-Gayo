@@ -208,6 +208,19 @@
 
 .profile-tx-row:hover { background: var(--paper); }
 
+.profile-table .profile-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.profile-edit {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.profile-edit:hover,
+.profile-edit:focus-visible { text-decoration: underline; }
+
 .profile-badge {
     display: inline-block;
     padding: 0.125rem 0.625rem;
@@ -313,7 +326,7 @@
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas:
             "description description amount"
-            "date category category";
+            "date category actions";
         align-items: center;
         gap: 0.25rem 0.75rem;
         padding: 0.75rem 0;
@@ -326,4 +339,5 @@
     .profile-tx-row td:nth-child(2) { grid-area: description; }
     .profile-tx-row td:nth-child(3) { grid-area: category; }
     .profile-tx-row td:nth-child(4) { grid-area: amount; }
+    .profile-tx-row td:nth-child(5) { grid-area: actions; }
 }

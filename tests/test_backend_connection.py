@@ -6,7 +6,15 @@ import pytest
 from database import db, queries
 
 DEMO = {"email": "demo@spendly.com", "password": "demo123"}
-CATEGORIES = {"Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"}
+CATEGORIES = {
+    "Food",
+    "Transport",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Shopping",
+    "Other",
+}
 
 
 @pytest.fixture
@@ -84,15 +92,20 @@ def test_summary_stats_without_expenses(new_id):
 def test_recent_transactions_newest_first(demo_id):
     rows = queries.get_recent_transactions(demo_id)
     assert len(rows) == 8
-    assert set(rows[0]) == {"date", "description", "category", "amount"}
+    assert set(rows[0]) == {"id", "date", "description", "category", "amount"}
     assert [r["date"] for r in rows] == sorted((r["date"] for r in rows), reverse=True)
 
 
 def test_category_breakdown(demo_id):
     rows = queries.get_category_breakdown(demo_id)
     assert [(r["name"], r["pct"]) for r in rows] == [
-        ("Bills", 35), ("Food", 21), ("Shopping", 17), ("Health", 10),
-        ("Entertainment", 7), ("Transport", 6), ("Other", 4),
+        ("Bills", 35),
+        ("Food", 21),
+        ("Shopping", 17),
+        ("Health", 10),
+        ("Entertainment", 7),
+        ("Transport", 6),
+        ("Other", 4),
     ]
 
 
@@ -139,7 +152,9 @@ def test_demo_profile(client):
 
 
 def test_new_user_sees_empty_page_and_no_one_elses_data(client, new_id):
-    page = profile_page(client, {"email": "asha@example.com", "password": "password123"})
+    page = profile_page(
+        client, {"email": "asha@example.com", "password": "password123"}
+    )
     assert "Asha Rao" in page and ">AR<" in page
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
     assert values == ["₹0.00", "0", "—"]

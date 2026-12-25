@@ -38,6 +38,19 @@ def get_user_by_id(user_id):
     }
 
 
+def get_expense(expense_id, user_id):
+    """Return the user's expense as a dict, or None."""
+    if expense_id > 2**63 - 1:  # too large for SQLite to bind
+        return None
+
+    rows = _fetch_all(
+        "SELECT id, amount, category, date, description FROM expenses "
+        "WHERE id = ? AND user_id = ?",
+        (expense_id, user_id),
+    )
+    return dict(rows[0]) if rows else None
+
+
 def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total spent, number of expenses and the top category."""
     totals = _fetch_all(
@@ -58,7 +71,7 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's newest expenses, with ISO dates. A limit of -1 means all."""
     rows = _fetch_all(
-        "SELECT date, description, category, amount FROM expenses "
+        "SELECT id, date, description, category, amount FROM expenses "
         "WHERE user_id = ? AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
         "ORDER BY date DESC, id DESC LIMIT ?",
         (user_id, date_from, date_from, date_to, date_to, limit),

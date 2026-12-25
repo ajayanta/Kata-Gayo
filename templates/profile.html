@@ -15,6 +15,9 @@
     {% if added %}
     <p class="auth-success" role="status">Expense added.</p>
     {% endif %}
+    {% if updated %}
+    <p class="auth-success" role="status">Expense updated.</p>
+    {% endif %}
 
     <section class="profile-card profile-user">
         <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
@@ -77,6 +80,7 @@
                             <th scope="col">Description</th>
                             <th scope="col">Category</th>
                             <th scope="col" class="profile-amount">Amount</th>
+                            <th scope="col" class="profile-actions">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,10 +90,14 @@
                             <td>{{ t.description }}</td>
                             <td><span class="profile-badge profile-cat-{{ t.category|lower }}">{{ t.category }}</span></td>
                             <td class="profile-amount">{{ t.amount }}</td>
+                            <td class="profile-actions">
+                                <a class="profile-edit" href="{{ url_for('edit_expense', id=t.id) }}"
+                                   aria-label="Edit {{ t.category }} expense on {{ t.date }}">Edit</a>
+                            </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4" class="profile-empty">{{ empty_text }}</td>
+                            <td colspan="5" class="profile-empty">{{ empty_text }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

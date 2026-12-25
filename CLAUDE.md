@@ -105,7 +105,7 @@ pytest -s
 | `GET /logout` | Implemented — signs the user out, redirects to `/` |
 | `GET /profile` | Implemented — renders `profile.html` from the signed-in user's data, optionally limited by `?from=&to=` dates, signed-in users only |
 | `GET, POST /expenses/add` | Implemented — renders `add_expense.html`, saves the expense and redirects to `/profile?added=1`, signed-in users only |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `GET, POST /expenses/<id>/edit` | Implemented — renders `edit_expense.html`, updates the signed-in user's own expense and redirects to `/profile?updated=1`; 404 for any other id, signed-in users only |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
