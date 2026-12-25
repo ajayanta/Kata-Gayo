@@ -52,7 +52,7 @@ def test_user_card_and_stats(client):
     assert "demo@spendly.com" in page
     assert "Member since January 2026" in page
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
-    assert values == ["₹346.24", "8", "Bills"]
+    assert values == ["रू346.24", "8", "Bills"]
 
 
 def test_transactions_and_breakdown(client):
@@ -66,8 +66,8 @@ def test_transactions_and_breakdown(client):
 def test_amounts_add_up_to_the_total(client):
     page = profile_page(client)
     for pattern in (
-        r'<td class="profile-amount">₹([\d,.]+)<',
-        r'class="profile-breakdown-amount">₹([\d,.]+)<',
+        r'<td class="profile-amount">रू([\d,.]+)<',
+        r'class="profile-breakdown-amount">रू([\d,.]+)<',
     ):
         amounts = [float(a.replace(",", "")) for a in re.findall(pattern, page)]
         assert sum(amounts) == pytest.approx(346.24)

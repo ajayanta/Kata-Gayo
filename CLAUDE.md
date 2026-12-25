@@ -8,7 +8,7 @@ Spendly is a lightweight personal expense tracker built with Flask and SQLite.
 
 ## Currency
 
-- All amounts are in **INR (₹)**, not USD. Use the `₹` symbol and Indian formatting in templates, seed data and any UI text. Never use `$`.
+- All amounts are in **NPR (रू)**, not USD. Use the `रू` symbol and lakh/crore digit grouping in templates, seed data and any UI text. Never use `$`.
 
 ---
 

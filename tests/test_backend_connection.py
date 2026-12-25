@@ -123,11 +123,11 @@ def test_rounding_remainder_goes_to_largest(new_id):
 @pytest.mark.parametrize(
     "amount, expected",
     [
-        (0, "₹0.00"),
-        (999, "₹999.00"),
-        (1000, "₹1,000.00"),
-        (123456.78, "₹1,23,456.78"),
-        (12345678.9, "₹1,23,45,678.90"),
+        (0, "रू0.00"),
+        (999, "रू999.00"),
+        (1000, "रू1,000.00"),
+        (123456.78, "रू1,23,456.78"),
+        (12345678.9, "रू1,23,45,678.90"),
     ],
 )
 def test_format_inr(app_module, amount, expected):
@@ -144,7 +144,7 @@ def test_demo_profile(client):
     page = profile_page(client)
     assert "Demo User" in page and DEMO["email"] in page
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
-    assert values == ["₹346.24", "8", "Bills"]
+    assert values == ["रू346.24", "8", "Bills"]
     dates = re.findall(r'<time datetime="([\d-]+)">', page)
     assert len(dates) == 8 and dates == sorted(dates, reverse=True)
     names = re.findall(r'class="profile-breakdown-name">(.*?)<', page)
@@ -157,7 +157,7 @@ def test_new_user_sees_empty_page_and_no_one_elses_data(client, new_id):
     )
     assert "Asha Rao" in page and ">AR<" in page
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
-    assert values == ["₹0.00", "0", "—"]
+    assert values == ["रू0.00", "0", "—"]
     assert page.count("No expenses yet.") == 2
     assert "Electricity bill" not in page
 
@@ -170,7 +170,7 @@ def test_new_expense_appears_and_list_is_limited(client, demo_id):
     assert "Fresh" in page
     assert page.count('class="profile-tx-row"') == 10
     values = re.findall(r'class="profile-stat-value">(.*?)<', page)
-    assert values[:2] == ["₹646.24", "11"]
+    assert values[:2] == ["रू646.24", "11"]
 
 
 def test_null_description(client, demo_id):
