@@ -115,7 +115,7 @@ def get_user_by_email(email):
 
 
 def seed_db():
-    """Insert a demo user and sample expenses (amounts in INR). No-op if users exist."""
+    """Insert a demo user and sample expenses (amounts in NPR). No-op if users exist."""
     conn = get_db()
     try:
         if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0:

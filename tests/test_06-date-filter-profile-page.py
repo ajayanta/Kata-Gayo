@@ -300,7 +300,7 @@ def assert_breakdown(page, names):
 
 
 def assert_unfiltered_demo(page):
-    assert_stats(page, "₹346.24", 8, "Bills")
+    assert_stats(page, "रू346.24", 8, "Bills")
     assert_breakdown(page, CATEGORIES)
     assert page.shown(SEED.values()) == set(SEED.values()), "Expected all 8 expenses"
     assert "Recent transactions" in page.heading_texts
@@ -357,11 +357,11 @@ class TestFiltering:
         assert_unfiltered_demo(get_page(demo))
 
     @pytest.mark.parametrize("date_from, date_to, total, days, top, categories", [
-        (3, 5, "₹180.00", (3, 4, 5), "Bills",
+        (3, 5, "रू180.00", (3, 4, 5), "Bills",
          {"Bills", "Health", "Entertainment"}),
-        (7, None, "₹40.74", (7, 8), "Food", {"Food", "Other"}),
-        (None, 2, "₹65.50", (1, 2), "Food", {"Food", "Transport"}),
-        (6, 6, "₹60.00", (6,), "Shopping", {"Shopping"}),
+        (7, None, "रू40.74", (7, 8), "Food", {"Food", "Other"}),
+        (None, 2, "रू65.50", (1, 2), "Food", {"Food", "Transport"}),
+        (6, 6, "रू60.00", (6,), "Shopping", {"Shopping"}),
     ], ids=["day3-to-day5", "from-only", "to-only", "single-day"])
     def test_profile_with_range_filters_all_sections(
         self, demo, get_page, date_from, date_to, total, days, top, categories
@@ -398,7 +398,7 @@ class TestFiltering:
     def test_profile_range_with_no_expenses_shows_empty_state(self, demo, get_page):
         page = get_page(demo, **{"from": "2000-01-01", "to": "2000-01-31"})
 
-        assert_stats(page, "₹0.00", 0, "—")
+        assert_stats(page, "रू0.00", 0, "—")
         assert_breakdown(page, set())
         assert page.shown(SEED.values()) == set()
         assert EMPTY_FILTERED in page.text
@@ -414,7 +414,7 @@ class TestFiltering:
 
         page = get_page(client)
 
-        assert_stats(page, "₹0.00", 0, "—")
+        assert_stats(page, "रू0.00", 0, "—")
         assert EMPTY_ALL in page.text
         assert EMPTY_FILTERED not in page.text
 
@@ -432,7 +432,7 @@ class TestFiltering:
     def test_profile_empty_from_with_to_applies_only_to(self, demo, get_page):
         page = get_page(demo, **{"from": "", "to": day(2)})
 
-        assert_stats(page, "₹65.50", 2, "Food")
+        assert_stats(page, "रू65.50", 2, "Food")
         assert DATE_ERROR not in page.text
 
     def test_profile_filtered_amounts_use_indian_grouping(self, client, get_page):
@@ -442,7 +442,7 @@ class TestFiltering:
 
         page = get_page(client, **{"from": "2025-03-10", "to": "2025-03-10"})
 
-        assert_stats(page, "₹12,34,567.50", 1, "Bills")
+        assert_stats(page, "रू12,34,567.50", 1, "Bills")
         assert "$" not in page.body, "Amounts must never use $"
 
     @pytest.mark.parametrize("params", [
@@ -493,7 +493,7 @@ class TestTransactionLimit:
         everything = list(SEED.values()) + twelve
         assert page.shown(everything) == set(everything), "All 12 must be listed"
         assert len(page.context["transactions"]) == 12
-        assert_stats(page, "₹350.24", 12, "Bills")
+        assert_stats(page, "रू350.24", 12, "Bills")
 
 
 # ------------------------------------------------------------------ #
@@ -576,11 +576,11 @@ class TestUserIsolation:
         return user_id
 
     @pytest.mark.parametrize("date_from, date_to, total", [
-        (None, None, "₹346.24"),
-        (3, 5, "₹180.00"),
-        (4, None, "₹160.74"),
-        (None, 4, "₹220.50"),
-        (8, 8, "₹25.74"),
+        (None, None, "रू346.24"),
+        (3, 5, "रू180.00"),
+        (4, None, "रू160.74"),
+        (None, 4, "रू220.50"),
+        (8, 8, "रू25.74"),
     ])
     def test_profile_filtered_view_excludes_other_users(
         self, demo, get_page, other, date_from, date_to, total
@@ -588,14 +588,14 @@ class TestUserIsolation:
         page = get_page(demo, **bounds(date_from, date_to))
 
         assert self.THEIRS not in page.text
-        assert "₹999.00" not in page.text
+        assert "रू999.00" not in page.text
         assert page.context["stats"]["total_spent"] == total
 
     def test_profile_user_id_parameter_is_ignored(self, demo, get_page, other):
         page = get_page(demo, **{"user_id": str(other), **bounds(3, 5)})
 
         assert self.THEIRS not in page.text
-        assert_stats(page, "₹180.00", 3, "Bills")
+        assert_stats(page, "रू180.00", 3, "Bills")
 
     def test_profile_other_user_sees_only_own_filtered_rows(
         self, client, get_page, other
@@ -604,7 +604,7 @@ class TestUserIsolation:
 
         page = get_page(client, **bounds(3, 5))
 
-        assert_stats(page, "₹999.00", 1, "Shopping")
+        assert_stats(page, "रू999.00", 1, "Shopping")
         assert f"{self.THEIRS} 4" in page.text
         assert page.shown(SEED.values()) == set()
 
@@ -652,7 +652,7 @@ class TestFilterForm:
 
         card = page.position_of("demo@spendly.com")
         first_field = page.date_input("from")["position"]
-        total = page.position_of("₹346.24")
+        total = page.position_of("रू346.24")
         assert card < first_field <= total, "Filter must sit between card and stats"
 
     def test_profile_quick_options_come_before_date_fields(self, demo, get_page):
@@ -783,7 +783,7 @@ class TestQuickOptions:
         every = {f"Item {d}" for d in self.DATES}
         assert page.shown(every) == {f"Item {d}" for d in expected}
         assert page.context["stats"]["transaction_count"] == len(expected)
-        assert page.context["stats"]["total_spent"] == f"₹{len(expected) * 10}.00"
+        assert page.context["stats"]["total_spent"] == f"रू{len(expected) * 10}.00"
         assert current_options(page) == [option]
 
     def test_no_filter_highlights_all_time(self, demo, get_page):

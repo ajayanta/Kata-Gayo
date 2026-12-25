@@ -63,7 +63,7 @@ SEEDED_NEWEST_FIRST = [
 
 REQUIRED_MSG = "Amount, category and date are required."
 AMOUNT_MSG = (
-    "Enter an amount between ₹0.01 and ₹1,00,00,000, " "with at most 2 decimal places."
+    "Enter an amount between रू0.01 and रू1,00,00,000, " "with at most 2 decimal places."
 )
 CATEGORY_MSG = "Choose a category from the list."
 DATE_MSG = "Enter a valid date."
@@ -618,8 +618,8 @@ class TestSaving:
 
         assert UPDATED_MSG in page.text
         assert context["stats"]["transaction_count"] == 8
-        assert "₹376.24" in page.text
-        assert "₹150.00" in page.row(BILL)
+        assert "रू376.24" in page.text
+        assert "रू150.00" in page.row(BILL)
         assert "$" not in page.text
 
     def test_update_keeps_id_owner_and_created_at(self, auth_client):
@@ -663,7 +663,7 @@ class TestSaving:
 
         amounts = {c["name"]: c["amount"] for c in context["categories"]}
         assert "Bills" not in amounts, "No Bills spending should remain"
-        assert amounts["Transport"] == "₹140.00"
+        assert amounts["Transport"] == "रू140.00"
         assert context["stats"]["top_category"] == "Transport"
         assert "Transport" in page.row(BILL)
 
@@ -682,9 +682,9 @@ class TestSaving:
         current = Page(auth_client.get(f"/profile?from={day(1)}&to={day(28)}"))
 
         assert old.edit_hrefs == [edit_url(row["id"])]
-        assert "₹120.00" in old.text
+        assert "रू120.00" in old.text
         assert BILL not in current.text
-        assert "₹226.24" in current.text, "The total should drop by ₹120.00"
+        assert "रू226.24" in current.text, "The total should drop by रू120.00"
 
     @pytest.mark.parametrize("description", ["", "     "], ids=["empty", "spaces"])
     def test_clearing_description_saves_null_and_shows_dash(
@@ -693,7 +693,7 @@ class TestSaving:
         row = save(auth_client, BILL, description=description)
         assert row["description"] is None
         page = Page(auth_client.get("/profile"))
-        assert "—" in page.row("₹120.00")
+        assert "—" in page.row("रू120.00")
 
     def test_sql_in_description_is_stored_literally(self, auth_client):
         text = "x', amount = 0 WHERE 1=1; --"
@@ -761,7 +761,7 @@ class TestValidation:
             "0x10",
             "+5",
             "1,000",
-            "₹100",
+            "रू100",
             "1_000",
         ],
     )

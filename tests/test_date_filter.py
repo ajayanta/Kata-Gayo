@@ -109,7 +109,7 @@ def test_other_users_expenses_are_excluded(demo_id, new_id, day):
 def test_unfiltered_page(client):
     html = profile_page(client)
 
-    assert stat_values(html) == ["₹346.24", "8", "Bills"]
+    assert stat_values(html) == ["रू346.24", "8", "Bills"]
     assert row_count(html) == 8
     assert "Recent transactions" in html
     assert ">Clear</a>" not in html
@@ -118,7 +118,7 @@ def test_unfiltered_page(client):
 def test_filtered_page(client, day):
     html = profile_page(client, {"from": day(3), "to": day(5)})
 
-    assert stat_values(html) == ["₹180.00", "3", "Bills"]
+    assert stat_values(html) == ["रू180.00", "3", "Bills"]
     assert row_count(html) == 3
     assert re.findall(r'class="profile-breakdown-name">(.*?)<', html) == [
         "Bills", "Health", "Entertainment",
@@ -133,7 +133,7 @@ def test_filtered_page(client, day):
 
 @pytest.mark.parametrize(
     "param, number, total",
-    [("from", 7, "₹40.74"), ("to", 2, "₹65.50")],
+    [("from", 7, "रू40.74"), ("to", 2, "रू65.50")],
 )
 def test_one_bound(client, day, param, number, total):
     html = profile_page(client, {param: day(number)})
@@ -144,7 +144,7 @@ def test_one_bound(client, day, param, number, total):
 def test_empty_range(client, day):
     html = profile_page(client, {"from": day(20), "to": day(25)})
 
-    assert stat_values(html) == ["₹0.00", "0", "—"]
+    assert stat_values(html) == ["रू0.00", "0", "—"]
     assert html.count(NONE_IN_RANGE) == 2
 
 
@@ -169,7 +169,7 @@ def test_invalid_input_shows_unfiltered_page(client, params, message):
     html = profile_page(client, params)
 
     assert message in html
-    assert stat_values(html) == ["₹346.24", "8", "Bills"]
+    assert stat_values(html) == ["रू346.24", "8", "Bills"]
     assert 'name="from" value=""' in html
     assert 'name="to" value=""' in html
     assert ">Clear</a>" not in html

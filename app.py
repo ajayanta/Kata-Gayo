@@ -48,7 +48,7 @@ def format_inr(amount):
     head, tail = whole[:-3], whole[-3:]
     if head:
         tail = re.sub(r"\B(?=(\d{2})+$)", ",", head) + "," + tail
-    return f"{sign}₹{tail}.{paise}"
+    return f"{sign}रू{tail}.{paise}"
 
 
 def format_date(iso_date):
@@ -86,7 +86,7 @@ def parse_expense_form(form):
         and 0 < float(amount) <= MAX_AMOUNT
     ):
         return None, (
-            "Enter an amount between ₹0.01 and ₹1,00,00,000, "
+            "Enter an amount between रू0.01 and रू1,00,00,000, "
             "with at most 2 decimal places."
         )
     if category not in CATEGORIES:

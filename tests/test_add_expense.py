@@ -39,7 +39,7 @@ CATEGORIES = [
 
 REQUIRED_MSG = "Amount, category and date are required."
 AMOUNT_MSG = (
-    "Enter an amount between ₹0.01 and ₹1,00,00,000, "
+    "Enter an amount between रू0.01 and रू1,00,00,000, "
     "with at most 2 decimal places."
 )
 CATEGORY_MSG = "Choose a category from the list."
@@ -327,7 +327,7 @@ class TestForm:
 
     def test_form_amount_is_labelled_in_rupees(self, auth_client):
         page = Page(auth_client.get(ADD_URL))
-        assert any("₹" in page.words(label) for label in page.labels)
+        assert any("रू" in page.words(label) for label in page.labels)
         assert "$" not in page.text, "Amounts must never be shown in dollars"
 
     def test_form_description_is_optional_and_limited(self, auth_client):
@@ -432,7 +432,7 @@ class TestSaving:
     @pytest.mark.parametrize("description", [
         "a" * 200,
         "  " + "a" * 200 + "  ",
-        "₹" * 200,
+        "रू" * 100,
     ], ids=["exactly-200", "200-after-trim", "200-non-ascii"])
     def test_description_up_to_200_characters_is_saved(self, auth_client, description):
         row = assert_saved(auth_client, description=description)
@@ -475,7 +475,7 @@ class TestValidation:
     @pytest.mark.parametrize("amount", [
         "0", "0.00", "-1", "-0.01", "10000000.01", "10000001", "9" * 400,
         "1.234", "0.001", "5.", ".", ".123", "١٢", "１２", "abc", "12abc", "nan", "NaN", "inf", "-inf",
-        "Infinity", "1e9", "1e3", "0x10", "+5", "1,000", "₹100", "1_000",
+        "Infinity", "1e9", "1e3", "0x10", "+5", "1,000", "रू100", "1_000",
     ])
     def test_invalid_amount_is_rejected(self, auth_client, amount):
         data = expense_data(amount=amount)
@@ -555,7 +555,7 @@ class TestProfile:
 
         assert page.status == 200
         assert ADDED_MSG in page.text
-        assert "₹446.74" in page.text
+        assert "रू446.74" in page.text
         assert contexts[-1]["stats"]["transaction_count"] == 9
         assert len(all_expenses()) == 9
 
@@ -564,11 +564,11 @@ class TestProfile:
             ADD_URL, data=expense_data(), follow_redirects=True
         ))
         assert any(
-            "Lunch" in page.words(row) and "₹100.50" in page.words(row)
+            "Lunch" in page.words(row) and "रू100.50" in page.words(row)
             for row in page.rows
         ), "Expected a transaction row for the new expense"
         # Seeded Food is 45.50 + 25.74, plus the new 100.50.
-        assert "₹171.74" in page.text, "Food breakdown should include the expense"
+        assert "रू171.74" in page.text, "Food breakdown should include the expense"
 
     def test_refresh_after_saving_does_not_add_a_second_copy(self, auth_client):
         response = auth_client.post(ADD_URL, data=expense_data())
@@ -583,7 +583,7 @@ class TestProfile:
             data=expense_data(amount="77", category="Health", description=""),
             follow_redirects=True,
         ))
-        rows = [page.words(r) for r in page.rows if "₹77.00" in page.words(r)]
+        rows = [page.words(r) for r in page.rows if "रू77.00" in page.words(r)]
         assert rows, "Expected a transaction row for the new expense"
         assert "—" in rows[0]
 
@@ -593,7 +593,7 @@ class TestProfile:
             data=expense_data(amount="10000000"),
             follow_redirects=True,
         ))
-        assert "₹1,00,00,000.00" in page.text
+        assert "रू1,00,00,000.00" in page.text
         assert "$" not in page.text
 
     def test_description_is_escaped_in_the_list(self, auth_client):
@@ -615,7 +615,7 @@ class TestProfile:
 
         assert page.status == 200
         assert "Private lunch" not in page.text
-        assert "₹100.50" not in page.text
+        assert "रू100.50" not in page.text
 
 
 # ------------------------------------------------------------------ #
