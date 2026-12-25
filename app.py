@@ -4,7 +4,7 @@ import re
 import secrets
 from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (  # noqa: F401
@@ -15,9 +15,11 @@ from database.db import (  # noqa: F401
     get_user_by_email,
     init_db,
     seed_db,
+    update_expense,
 )
 from database.queries import (
     get_category_breakdown,
+    get_expense,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -37,6 +39,7 @@ with app.app_context():
 # ------------------------------------------------------------------ #
 # Formatting                                                          #
 # ------------------------------------------------------------------ #
+
 
 def format_inr(amount):
     """Format a number as rupees with Indian digit grouping."""
@@ -125,6 +128,7 @@ def date_presets(today):
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/")
 def landing():
@@ -224,6 +228,7 @@ def profile():
     # >>> SECTION 1: transaction history
     transactions = [
         {
+            "id": row["id"],
             "date": format_date(row["date"]),
             "date_iso": row["date"],
             "description": row["description"] or "—",
@@ -262,6 +267,7 @@ def profile():
         error=error,
         presets=date_presets(date.today()),
         added=request.args.get("added") == "1",
+        updated=request.args.get("updated") == "1",
     )
 
 
@@ -288,13 +294,48 @@ def add_expense():
     )
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    # Ownership is checked before the input, so others' expenses are always 404.
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    error = None
+    if request.method == "POST":
+        changes, error = parse_expense_form(request.form)
+        if changes:
+            if not update_expense(id, user_id, **changes):
+                abort(404)
+            return redirect(url_for("profile", updated=1))
+        values = request.form
+    else:
+        values = {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"] or "",
+        }
+
+    return render_template(
+        "edit_expense.html",
+        expense_id=id,
+        categories=CATEGORIES,
+        values=values,
+        error=error,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

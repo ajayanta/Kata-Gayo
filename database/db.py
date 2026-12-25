@@ -32,8 +32,7 @@ def init_db():
     """Create all tables if they do not exist. Safe to call repeatedly."""
     conn = get_db()
     try:
-        conn.executescript(
-            """
+        conn.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 name          TEXT NOT NULL,
@@ -51,8 +50,7 @@ def init_db():
                 description TEXT,
                 created_at  TEXT NOT NULL DEFAULT (datetime('now'))
             );
-            """
-        )
+            """)
         conn.commit()
     finally:
         conn.close()
@@ -85,6 +83,21 @@ def create_expense(user_id, amount, category, date, description):
         )
         conn.commit()
         return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Update the user's expense. Return True if a row changed."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
     finally:
         conn.close()
 
@@ -126,7 +139,13 @@ def seed_db():
             (8, 25.74, "Food", "Dinner with friends"),
         ]
         rows = [
-            (user_id, amount, category, today.replace(day=day).strftime("%Y-%m-%d"), description)
+            (
+                user_id,
+                amount,
+                category,
+                today.replace(day=day).strftime("%Y-%m-%d"),
+                description,
+            )
             for day, amount, category, description in samples
         ]
         conn.executemany(
