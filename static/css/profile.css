@@ -218,8 +218,16 @@
     font-weight: 500;
 }
 
+.profile-delete {
+    margin-left: 0.75rem;
+    color: var(--danger);
+    font-weight: 500;
+}
+
 .profile-edit:hover,
-.profile-edit:focus-visible { text-decoration: underline; }
+.profile-edit:focus-visible,
+.profile-delete:hover,
+.profile-delete:focus-visible { text-decoration: underline; }
 
 .profile-badge {
     display: inline-block;
@@ -326,7 +334,8 @@
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas:
             "description description amount"
-            "date category actions";
+            "date category category"
+            "actions actions actions";
         align-items: center;
         gap: 0.25rem 0.75rem;
         padding: 0.75rem 0;

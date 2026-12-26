@@ -14,6 +14,7 @@ from database.db import (  # noqa: F401
     get_db,
     get_user_by_email,
     init_db,
+    remove_expense,
     seed_db,
     update_expense,
 )
@@ -268,6 +269,7 @@ def profile():
         presets=date_presets(date.today()),
         added=request.args.get("added") == "1",
         updated=request.args.get("updated") == "1",
+        deleted=request.args.get("deleted") == "1",
     )
 
 
@@ -333,14 +335,36 @@ def edit_expense(id):
     )
 
 
-# ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
-# ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["GET", "POST"])
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    # Only POST deletes; GET and HEAD must never change data.
+    if request.method == "POST":
+        if not remove_expense(id, user_id):
+            abort(404)
+        return redirect(url_for("profile", deleted=1))
+
+    return render_template(
+        "delete_expense.html",
+        expense_id=id,
+        expense={
+            "amount": format_inr(expense["amount"]),
+            "category": expense["category"],
+            "date": format_date(expense["date"]),
+            "date_iso": expense["date"],
+            "description": expense["description"] or "—",
+        },
+    )
 
 
 if __name__ == "__main__":
