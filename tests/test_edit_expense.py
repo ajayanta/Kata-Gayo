@@ -63,7 +63,8 @@ SEEDED_NEWEST_FIRST = [
 
 REQUIRED_MSG = "Amount, category and date are required."
 AMOUNT_MSG = (
-    "Enter an amount between रू0.01 and रू1,00,00,000, " "with at most 2 decimal places."
+    "Enter an amount between रू0.01 and रू1,00,00,000, "
+    "with at most 2 decimal places."
 )
 CATEGORY_MSG = "Choose a category from the list."
 DATE_MSG = "Enter a valid date."
@@ -492,7 +493,7 @@ class TestEditLinks:
         assert page.edit_hrefs == expected, "One Edit link per row, in row order"
         for description in SEEDED_NEWEST_FIRST:
             assert page.row(description).endswith(
-                "Edit"
+                "Edit Delete"
             ), f"No Edit link in the row for {description!r}"
 
     def test_date_filtered_transactions_have_edit_links(self, auth_client):
@@ -1005,8 +1006,3 @@ class TestRules:
         ), "The actions cell needs a place in the stacked row"
         url = edit_url(expense(BILL)["id"])
         assert 'name="viewport"' in Page(auth_client.get(url)).html
-
-    def test_delete_route_is_not_implemented(self, auth_client):
-        before = all_expenses()
-        auth_client.get(f"/expenses/{expense(BILL)['id']}/delete")
-        assert all_expenses() == before, "Delete belongs to Step 9"

@@ -1,0 +1,37 @@
+/* Delete expense confirmation page */
+
+.delete-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+}
+
+.delete-details dt { color: var(--ink-muted); }
+
+.delete-details dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.delete-button { background: var(--danger); }
+
+/* Repeats the background so that .btn-submit:hover does not turn it green. */
+.delete-button:hover {
+    background: var(--danger);
+    filter: brightness(0.9);
+}
+
+/* Stack labels above values so that long words and amounts are not split. */
+@media (max-width: 600px) {
+    .delete-details {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.125rem;
+    }
+
+    .delete-details dd {
+        margin-bottom: 0.625rem;
+        text-align: left;
+    }
+}

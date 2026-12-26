@@ -18,6 +18,9 @@
     {% if updated %}
     <p class="auth-success" role="status">Expense updated.</p>
     {% endif %}
+    {% if deleted %}
+    <p class="auth-success" role="status">Expense deleted.</p>
+    {% endif %}
 
     <section class="profile-card profile-user">
         <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
@@ -93,6 +96,8 @@
                             <td class="profile-actions">
                                 <a class="profile-edit" href="{{ url_for('edit_expense', id=t.id) }}"
                                    aria-label="Edit {{ t.category }} expense on {{ t.date }}">Edit</a>
+                                <a class="profile-delete" href="{{ url_for('delete_expense', id=t.id) }}"
+                                   aria-label="Delete {{ t.category }} expense on {{ t.date }}">Delete</a>
                             </td>
                         </tr>
                         {% else %}
